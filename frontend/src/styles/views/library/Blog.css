@@ -155,32 +155,30 @@
 }
 
 .cat-tab-btn {
-  padding: 9px 20px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 24px;
-  color: #374151;
-  font-weight: 700;
-  font-size: 13.5px;
+  padding: 7px 16px;
+  background: transparent;
+  border: 1px solid rgba(15, 41, 92, 0.22);
+  border-radius: 20px;
+  color: rgba(15, 41, 92, 0.78);
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+  box-shadow: none;
 }
 
 .cat-tab-btn:hover {
-  border-color: #022b9f;
+  border-color: rgba(2, 43, 159, 0.4);
   color: #022b9f;
-  background: #f0f6ff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(2, 43, 159, 0.12);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .cat-tab-btn.active {
-  background: linear-gradient(135deg, #022b9f 0%, #1e40af 100%);
-  color: #ffffff;
-  border-color: #022B9F;
-  box-shadow: 0 6px 18px rgba(2, 43, 159, 0.28);
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.38);
+  color: #022b9f;
+  border-color: rgba(2, 43, 159, 0.45);
+  font-weight: 700;
+  box-shadow: none;
 }
 
 /* Results Header Counter */
@@ -274,17 +272,18 @@
 
 .category-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 5px 12px;
-  border-radius: 8px;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
   font-size: 11px;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, #022b9f 0%, #1e40af 100%);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  box-shadow: 0 4px 10px rgba(2, 43, 159, 0.3);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.3px;
   z-index: 2;
 }
 

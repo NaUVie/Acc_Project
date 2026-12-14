@@ -219,9 +219,6 @@ const availableCategories = computed(() => {
   blogPosts.value.forEach(b => {
     if (b.category) distinctNames.add(b.category);
   });
-  if (distinctNames.size === 0) {
-    ['AI 2026', 'AI Automation', 'Công cụ AI', 'Làm việc hiệu suất', 'Lãnh đạo & Quản lý'].forEach(n => distinctNames.add(n));
-  }
   return Array.from(distinctNames).map((name, idx) => ({ id: idx + 1, name, slug: name.toLowerCase().replace(/\s+/g, '-'), post_count: 0 }));
 });
 

@@ -71,8 +71,11 @@
         <div class="article-layout-grid">
           <!-- Main Content Area (Left Side) -->
           <div class="article-main-column">
-            <!-- Article Header (Đã loại bỏ danh mục và ngày đăng ở đầu bài) -->
+            <!-- Article Header -->
             <div class="article-header">
+              <div class="header-badges" v-if="post.category">
+                <span class="category-badge">{{ post.category }}</span>
+              </div>
               <h1 class="article-title">{{ post.title }}</h1>
               <p class="article-lead" v-if="post.excerpt">{{ post.excerpt }}</p>
             </div>
@@ -118,7 +121,7 @@
                         <img :src="rel.image" :alt="rel.title" />
                       </div>
                       <div class="sidebar-rel-info">
-                        <!-- <span class="sidebar-rel-cat">{{ rel.category }}</span> -->
+                        <span class="sidebar-rel-cat" v-if="rel.category">{{ rel.category }}</span>
                         <h4 class="sidebar-rel-title">{{ rel.title }}</h4>
                         <span class="sidebar-rel-date">{{ rel.date }}</span>
                       </div>

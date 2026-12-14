@@ -168,7 +168,7 @@ class BlogPostBase(BaseModel):
 class BlogPostCreate(BaseModel):
     title: str
     handle: str
-    category: Optional[str] = "Tin tức"
+    category: str
     excerpt: Optional[str] = None
     image: Optional[str] = None
     date: Optional[str] = None

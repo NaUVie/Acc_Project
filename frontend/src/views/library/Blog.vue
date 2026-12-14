@@ -24,12 +24,25 @@
             </button>
           </div>
         </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="category-tabs animate-fade-in" v-if="availableCategories.length > 1">
+          <button 
+            v-for="cat in availableCategories" 
+            :key="cat"
+            class="cat-tab-btn"
+            :class="{ active: selectedCategory === cat }"
+            @click="changeCategory(cat)"
+          >
+            {{ cat === 'All posts' ? 'Tất cả bài viết' : cat }}
+          </button>
+        </div>
       </div>
     </section>
 
     <div class="container blog-content-container">
-      <!-- Result Counter (nếu có tìm kiếm) -->
-      <div class="results-header" v-if="searchQuery && filteredPosts.length > 0">
+      <!-- Result Counter (nếu có tìm kiếm hoặc lọc danh mục) -->
+      <div class="results-header" v-if="(searchQuery || selectedCategory !== 'All posts') && filteredPosts.length > 0">
         <span class="results-count">
           Hiển thị <strong>{{ paginatedPosts.length }}</strong> trên tổng số <strong>{{ filteredPosts.length }}</strong> bài viết tìm thấy
         </span>
@@ -64,7 +77,7 @@
                 loading="lazy"
                 decoding="async"
               />
-              <!-- <span class="category-badge" v-if="post.category">{{ post.category }}</span> -->
+              <span class="category-badge" v-if="post.category">{{ post.category }}</span>
             </div>
           </router-link>
 
@@ -114,7 +127,7 @@
       <!-- Empty State -->
       <div v-else-if="!isLoading && filteredPosts.length === 0" class="empty-state">
         <h3 class="empty-title">Không tìm thấy bài viết phù hợp</h3>
-        <p class="empty-desc">Thử tìm kiếm với từ khóa khác.</p>
+        <p class="empty-desc">Thử tìm kiếm với từ khóa khác hoặc chuyển danh mục hiển thị.</p>
         <button @click="resetFilters" class="btn-reset">
           Xem tất cả bài viết
         </button>
@@ -134,6 +147,7 @@ const blogGridRef = ref(null);
 const isLoading = ref(courseStore.blogPosts.length === 0);
 
 onMounted(async () => {
+  courseStore.fetchBlogCategories().catch(() => {});
   if (!courseStore.blogPosts || courseStore.blogPosts.length === 0) {
     isLoading.value = true;
     try {
@@ -147,6 +161,7 @@ onMounted(async () => {
   }
 });
 
+const selectedCategory = ref('All posts');
 const searchQuery = ref('');
 const currentPage = ref(1);
 const pageSize = ref(8); // 8 bài viết mỗi trang dạng danh sách ngang
@@ -170,13 +185,31 @@ const getLinkedCourseTitle = (courseId) => {
 
 const posts = computed(() => courseStore.getBlogPosts || []);
 
+// Tự động nạp động các danh mục từ DB & danh sách bài viết thực tế (không hardcode)
+const availableCategories = computed(() => {
+  const cats = ['All posts'];
+  if (courseStore.blogCategories && courseStore.blogCategories.length > 0) {
+    courseStore.blogCategories.forEach(c => {
+      if (c.name && !cats.includes(c.name)) cats.push(c.name);
+    });
+  }
+  posts.value.forEach(p => {
+    if (p.category && !cats.includes(p.category)) {
+      cats.push(p.category);
+    }
+  });
+  return cats;
+});
+
 const filteredPosts = computed(() => {
   const q = searchQuery.value.toLowerCase().trim();
-  if (!q) return posts.value;
   return posts.value.filter(post => {
-    return (post.title && post.title.toLowerCase().includes(q)) || 
+    const matchesCategory = selectedCategory.value === 'All posts' || post.category === selectedCategory.value;
+    const matchesSearch = !q || 
+      (post.title && post.title.toLowerCase().includes(q)) || 
       (post.excerpt && post.excerpt.toLowerCase().includes(q)) ||
       (post.category && post.category.toLowerCase().includes(q));
+    return matchesCategory && matchesSearch;
   });
 });
 
@@ -187,10 +220,15 @@ const paginatedPosts = computed(() => {
   return filteredPosts.value.slice(start, end);
 });
 
-// Reset về trang 1 khi người dùng đổi từ khóa
-watch(searchQuery, () => {
+// Reset về trang 1 khi người dùng đổi từ khóa hoặc đổi danh mục
+watch([searchQuery, selectedCategory], () => {
   currentPage.value = 1;
 });
+
+const changeCategory = (cat) => {
+  selectedCategory.value = cat;
+  currentPage.value = 1;
+};
 
 const onPageChange = () => {
   nextTick(() => {
@@ -205,6 +243,7 @@ const onPageChange = () => {
 };
 
 const resetFilters = () => {
+  selectedCategory.value = 'All posts';
   searchQuery.value = '';
   currentPage.value = 1;
 };

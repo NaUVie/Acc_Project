@@ -53,7 +53,7 @@ export const blogActions = {
       const payload = {
         title: blog.title,
         handle: blog.handle,
-        category: blog.category || 'AI 2026',
+        category: blog.category || '',
         image: blog.image || '',
         excerpt: blog.excerpt || '',
         date: blog.date || '',
