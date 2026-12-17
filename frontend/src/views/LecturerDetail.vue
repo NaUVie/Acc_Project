@@ -162,6 +162,7 @@ import { useRoute } from 'vue-router';
 import { useCourseStore } from '@/stores/courses';
 import { formatImageUrl } from '@/utils/imageHelper';
 import { sanitizeHtml } from '@/utils/sanitize';
+import { updateSeoMeta, buildMetaDescription } from '@/utils/seo';
 
 const route = useRoute();
 const courseStore = useCourseStore();
@@ -180,6 +181,15 @@ const lecturer = computed(() => {
   const id = route.params.id;
   return allLecturers.value.find(l => l.id === id);
 });
+
+watch(lecturer, (val) => {
+  if (!val) return;
+  updateSeoMeta({
+    title: `${val.name} – Giảng viên`,
+    description: buildMetaDescription(val.bio || val.role || val.name),
+    image: val.avatar ? formatImageUrl(val.avatar, 'w800') : undefined
+  });
+}, { immediate: true });
 
 const otherLecturers = computed(() => {
   if (!lecturer.value) return allLecturers.value;

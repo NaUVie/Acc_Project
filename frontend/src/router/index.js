@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { i18n, setLanguage } from '../i18n';
 import { applyGoogleTranslate, clearGoogleTranslate } from '../utils/googleTranslate';
+import { updateSeoMeta, getOrganizationSchema } from '../utils/seo';
 
 const routes = [
   {
@@ -394,8 +395,100 @@ router.beforeEach(async (to, from, next) => {
   }
 });
 
+const ROUTE_SEO_META = {
+  Home: {
+    title: 'ACC Academy – Học viện Đào tạo Kỹ năng AI, Chuyên môn & Kỹ năng mềm',
+    description: 'Nâng tầm năng lực với các khóa học AI, Kỹ năng Chuyên môn & Kỹ năng Mềm đỉnh cao tại ACC Academy – Đã đào tạo cho 17,000+ học viên và 70+ doanh nghiệp.'
+  },
+  AllCourses: {
+    title: 'Chương trình Đào tạo & Khóa học AI Thực chiến',
+    description: 'Khám phá tất cả khóa học đào tạo cá nhân và đào tạo Inhouse doanh nghiệp về AI, kỹ năng chuyên môn và kỹ năng mềm tại ACC Academy.'
+  },
+  CourseCategoryView: {
+    title: 'Danh mục Khóa học Đào tạo',
+    description: 'Tổng hợp các khóa học thực chiến theo từng chuyên mục tại ACC Academy.'
+  },
+  Admissions: {
+    title: 'Tuyển sinh Chương trình Sau đại học & Quốc tế',
+    description: 'Thông tin tuyển sinh MBA, GEI, Mini MBA và các chương trình hợp tác đào tạo quốc tế cùng Đại học Andrews tại ACC Academy.'
+  },
+  CorporateTraining: {
+    title: 'Đào tạo Doanh nghiệp & Inhouse AI',
+    description: 'Giải pháp đào tạo Inhouse thiết kế riêng theo nhu cầu doanh nghiệp, ứng dụng AI và nâng cao năng suất đội ngũ.'
+  },
+  CorporateCoe: {
+    title: 'Trung tâm Xuất sắc (COE) – Giải pháp Doanh nghiệp',
+    description: 'Mô hình Trung tâm Xuất sắc (Center of Excellence) giúp doanh nghiệp chuyển đổi số và ứng dụng AI bền vững.'
+  },
+  CorporateForTeam: {
+    title: 'Giải pháp Đào tạo Đội ngũ (For Team)',
+    description: 'Chương trình đào tạo chuyên sâu dành cho đội ngũ nhân sự và quản lý doanh nghiệp tại ACC Academy.'
+  },
+  LibraryBlog: {
+    title: 'Tin tức, Kiến thức & Cẩm nang AI',
+    description: 'Cập nhật tin tức đào tạo, xu hướng AI, tự động hóa và kiến thức quản trị thực tiễn từ ACC Academy.'
+  },
+  LibraryRecipes: {
+    title: 'Thư viện Tài nguyên & Công thức AI',
+    description: 'Tổng hợp tài nguyên, prompt và hướng dẫn ứng dụng AI vào công việc hàng ngày.'
+  },
+  Lecturers: {
+    title: 'Đội ngũ Giảng viên & Chuyên gia',
+    description: 'Gặp gỡ đội ngũ giảng viên, chuyên gia giàu kinh nghiệm thực chiến trong lĩnh vực AI và quản trị doanh nghiệp tại ACC Academy.'
+  },
+  Testimonials: {
+    title: 'Cảm nhận Học viên & Đối tác',
+    description: 'Chia sẻ thực tế từ học viên và doanh nghiệp đã tham gia các chương trình đào tạo tại ACC Academy.'
+  },
+  AboutUs: {
+    title: 'Về Chúng Tôi – ACC Academy',
+    description: 'Tìm hiểu tầm nhìn, sứ mệnh, giá trị cốt lõi và ban lãnh đạo của Học viện Đào tạo ACC Academy.'
+  },
+  Contact: {
+    title: 'Liên hệ & Đăng ký Tư vấn',
+    description: 'Liên hệ ACC Academy để được tư vấn lộ trình học phù hợp cho cá nhân hoặc giải pháp đào tạo Inhouse cho doanh nghiệp.'
+  },
+  TermsOfService: {
+    title: 'Điều khoản Dịch vụ',
+    description: 'Điều khoản và điều kiện sử dụng dịch vụ đào tạo tại ACC Academy.'
+  },
+  PrivacyPolicy: {
+    title: 'Chính sách Bảo mật',
+    description: 'Chính sách bảo mật thông tin học viên và khách hàng tại ACC Academy.'
+  },
+  RefundPolicy: {
+    title: 'Chính sách Hoàn tiền',
+    description: 'Quy định về chính sách hoàn trả học phí tại ACC Academy.'
+  },
+  PaymentGuide: {
+    title: 'Hướng dẫn Thanh toán',
+    description: 'Hướng dẫn các phương thức thanh toán học phí tại ACC Academy.'
+  },
+  DeliveryPolicy: {
+    title: 'Chính sách Kích hoạt Khóa học',
+    description: 'Quy trình kích hoạt tài khoản và tham gia khóa học tại ACC Academy.'
+  },
+  Login: { title: 'Đăng nhập', noindex: true },
+  Register: { title: 'Đăng ký tài khoản', noindex: true },
+  ForgotPassword: { title: 'Quên mật khẩu', noindex: true },
+  Dashboard: { title: 'Bảng điều khiển Học viên', noindex: true },
+  OrderConfirmation: { title: 'Xác nhận Đơn hàng', noindex: true },
+  AdminDashboard: { title: 'Quản trị Hệ thống', noindex: true },
+  NotFound: { title: 'Không tìm thấy trang', noindex: true }
+};
+
 router.afterEach((to) => {
   if (typeof document !== 'undefined') {
+    const baseName = typeof to.name === 'string' ? to.name.replace(/^En_/, '') : '';
+    const seoConfig = ROUTE_SEO_META[baseName] || {};
+    const isNoIndex = Boolean(seoConfig.noindex || (to.meta && (to.meta.requiresAdmin || to.meta.requiresAuth)));
+    updateSeoMeta({
+      title: seoConfig.title,
+      description: seoConfig.description,
+      noindex: isNoIndex,
+      jsonLd: baseName === 'Home' ? getOrganizationSchema() : null
+    });
+
     if (to.meta && to.meta.noLocale) {
       document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(el => el.remove());
       if (i18n.global.locale.value === 'vi') {

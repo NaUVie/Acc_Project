@@ -446,6 +446,7 @@ import { sanitizeHtml } from '@/utils/sanitize';
 import { formatImageUrl } from '@/utils/imageHelper';
 import { validateVietnamesePhone, validateEmail } from '@/utils/validation';
 import { checkProfanity } from '@/utils/profanity';
+import { updateSeoMeta, buildMetaDescription } from '@/utils/seo';
 
 const route = useRoute();
 const router = useRouter();
@@ -461,6 +462,28 @@ const courseStore = useCourseStore();
 
 const course = ref(null);
 const loading = ref(true);
+
+watch(course, (val) => {
+  if (!val) return;
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://acc-edu.vn';
+  const desc = buildMetaDescription(val.description || val.title);
+  updateSeoMeta({
+    title: val.title,
+    description: desc,
+    image: val.image ? formatImageUrl(val.image, 'w1200') : undefined,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: val.title,
+      description: desc,
+      provider: {
+        '@type': 'Organization',
+        name: 'ACC Academy',
+        sameAs: origin
+      }
+    }
+  });
+}, { immediate: true });
 
 const plainDescription = computed(() => {
   if (!course.value || !course.value.description) {

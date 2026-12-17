@@ -151,6 +151,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useCourseStore } from '@/stores/courses';
 import { sanitizeHtml } from '@/utils/sanitize';
+import { updateSeoMeta, buildMetaDescription } from '@/utils/seo';
 
 const route = useRoute();
 const courseStore = useCourseStore();
@@ -220,6 +221,29 @@ watch(() => route.params.handle, async () => {
 });
 
 const post = computed(() => currentPost.value);
+
+watch(post, (val) => {
+  if (!val) return;
+  const desc = buildMetaDescription(val.excerpt || val.content || val.title);
+  updateSeoMeta({
+    title: val.title,
+    description: desc,
+    image: val.image || undefined,
+    type: 'article',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: val.title,
+      description: desc,
+      image: val.image ? [val.image] : undefined,
+      datePublished: val.date || val.created_at || undefined,
+      publisher: {
+        '@type': 'Organization',
+        name: 'ACC Academy'
+      }
+    }
+  });
+}, { immediate: true });
 
 const relatedPosts = computed(() => {
   if (!post.value) return [];

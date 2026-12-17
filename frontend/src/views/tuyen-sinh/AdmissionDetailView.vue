@@ -103,6 +103,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { updateSeoMeta, buildMetaDescription } from '@/utils/seo';
 import { useCourseStore } from '@/stores/courses';
 import { sanitizeHtml } from '@/utils/sanitize';
 
@@ -179,6 +180,16 @@ const program = computed(() => {
   }
   return programsData[programId.value] || programsData['mba'];
 });
+
+watch(program, (val) => {
+  if (!val) return;
+  updateSeoMeta({
+    title: val.title,
+    description: buildMetaDescription(val.subtitle || val.content || val.title),
+    image: val.image || undefined,
+    type: 'article'
+  });
+}, { immediate: true });
 
 const otherPrograms = computed(() => {
   if (courseStore.admissions && courseStore.admissions.length > 0) {
