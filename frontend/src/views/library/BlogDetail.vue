@@ -20,9 +20,6 @@
               <div class="skeleton-block" style="width: 85%; height: 20px; border-radius: 4px;"></div>
             </div>
 
-            <!-- Skeleton Cover Image -->
-            <div class="skeleton-block cover-skeleton" style="width: 100%; height: 380px; border-radius: 16px; margin-bottom: 32px;"></div>
-
             <!-- Skeleton Article Body lines -->
             <div class="skeleton-body-lines">
               <div class="skeleton-block" style="width: 100%; height: 16px; margin-bottom: 12px; border-radius: 4px;"></div>
@@ -78,11 +75,6 @@
               </div>
               <h1 class="article-title">{{ post.title }}</h1>
               <p class="article-lead" v-if="post.excerpt">{{ post.excerpt }}</p>
-            </div>
-
-            <!-- Cover Image -->
-            <div class="cover-wrapper" v-if="post.image">
-              <img :src="post.image" :alt="post.title" class="cover-image" referrerpolicy="no-referrer" />
             </div>
 
             <!-- Article Body (Rich HTML text) -->
